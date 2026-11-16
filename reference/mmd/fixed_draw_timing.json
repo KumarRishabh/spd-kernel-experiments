@@ -1,0 +1,10 @@
+{
+  "process_cpu_seconds": 15.007057,
+  "setup_seconds": 15.917384582920931,
+  "array_hashes": {
+    "phases.npy": "64d456a6a579d2fc7ace8f17e6812e13f283573edbdd32c74ddb6fd72021dcdf",
+    "exponents.npy": "d3571fd18fe777e1f56e6523a74a518a7cf9b23d93bc62246f0f10a6becd63f3"
+  },
+  "settings": 35,
+  "pairs_per_setting": 3000
+}

@@ -1,0 +1,55 @@
+{
+  "manuscript_sha256": "02dca721bc93c8846e595cb5768ccd00fd7e8d7d89dfb6518de96b8a60b94d3d",
+  "figure_number": 3,
+  "manuscript_page": 18,
+  "figure_source": "output/pdf/bo_regret_log_paper_palette_2x3_smooth.pdf",
+  "figure_content_stream_sha256": "c8293ffcef56da7714857d73f917b8862c03e8d525212548ae22b8e8bdf898e0",
+  "figure_pdf_sha256": "f16d822e775ae46d5635ac223e708972aa674c227a07c19d82cf0a1f9465b0a0",
+  "source_renderer": "scripts/render_paper_figures.py",
+  "numerical_sources": {
+    "publication/data/hd_gabo/current/objective_values.npz": "4e0d3f9f11e084d91ee1c93a7d974f9961ca928783caf437b3263cf850959a8e",
+    "publication/data/hd_gabo/current/latent_points.npz": "859b859344b3c9b913a706255d7314ca2ccb63fbaa298e0cad3a1da0c97c1732",
+    "publication/data/hd_gabo/current/reference_plot_values.csv": "06d557fbb8a2f9b9463fe366eab0a39dc60371df7c665e4502ff23e666bf4671",
+    "publication/data/hd_gabo/current/references.json": "0449c0357b03423f154e466e74a8259d47ae5a12aa24d2e376eab3f6d1d06910",
+    "publication/data/hd_gabo/current/provenance.json": "a7f7c633d5e3f70f1b0db482a043b4c294beb5a788e67baa52e5e0cb419ac83f"
+  },
+  "bundled_sha256": {
+    "latent_points.npz": "4348d018a587ac3ea8a4545de00aa2cec143c20c3cfa0e9501f791058d12b355",
+    "objective_values.npz": "15ecfb070a636797cba11259a2ed7fa109bd3c87a266565e25883596900a6e94",
+    "reference_plot_values.csv": "6675e75257da9c83f2a77c0f0119c2fbd61f84d9fc2a16ebc138aa1abc468098"
+  },
+  "reference_optimum": {
+    "hd_spd3_true_spectral_ackley": 4.440892098500626e-16,
+    "hd_spd5_true_spectral_ackley": 4.440892098500626e-16,
+    "hd_spd3_true_styblinski_tang": -234.99699422262853,
+    "hd_spd5_true_styblinski_tang": -587.4924855565712,
+    "hd_spd3_true_rosenbrock_shifted": 0.0,
+    "hd_spd5_true_rosenbrock_shifted": 0.0
+  },
+  "reference_panel_data_bounds": {
+    "hd_spd3_true_spectral_ackley": [
+      0.038835771310822054,
+      3.235744697570066
+    ],
+    "hd_spd3_true_styblinski_tang": [
+      51.74152210755851,
+      152.61784286233478
+    ],
+    "hd_spd5_true_spectral_ackley": [
+      0.6454101560274701,
+      3.5347138938280818
+    ],
+    "hd_spd5_true_styblinski_tang": [
+      269.6469832982314,
+      457.21706541575145
+    ],
+    "hd_spd3_true_rosenbrock_shifted": [
+      10.317877997166697,
+      314.6205048803454
+    ],
+    "hd_spd5_true_rosenbrock_shifted": [
+      38.680583232145324,
+      1102.0979434068875
+    ]
+  }
+}

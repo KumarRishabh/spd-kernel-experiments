@@ -1,0 +1,55 @@
+{
+  "paper_figure": "Figure 2, page 16",
+  "figure_content_sha256": "f3e8c6cb66dd3e3bf561abbe9214fa1252fe2903de36d7efbe0dc2630d45afb8",
+  "figure_renderer": "scripts/render_paper_figures.py",
+  "figure_original": "output/pdf/paper_style/power_curves_smoothed.pdf",
+  "input_sources": {
+    "observed_power_rates.csv": {
+      "path": "output/two_sample_mmd/matched_grid_power/2026-11-09/observed_power_rates.csv",
+      "sha256": "e41677a50095d9e0e3fc58a8ac529b1db5ac7768b7eb9ccf6ea02f6953499339"
+    },
+    "runtime_summary.csv": {
+      "path": "output/two_sample_mmd/matched_grid_power/2026-11-09-cpu/runtime_summary.csv",
+      "sha256": "6ff27229320de6058be3defa8f60a0274721e3e1a2d3e6b325cd22d6f45ba1ee"
+    },
+    "environment.json": {
+      "path": "output/two_sample_mmd/matched_grid_power/2026-11-09-cpu/environment.json",
+      "sha256": "6246a2a395aa24bc7005bea68fb8eaf6ab2cce31eb0639558128cd4b0725e91e"
+    },
+    "fixed_draw_timing.json": {
+      "path": "output/two_sample_mmd/matched_grid_power/2026-11-09-cpu/fixed_draw_timing.json",
+      "sha256": "e0ecd6f9f60ea7a09657671789867066806ded2b6c2a2bd0190d1b3e6989f3f6"
+    }
+  },
+  "campaign_driver": "experiments/two_sample_mmd/invariant_kernels/benchmarks/matched_grid_power.py",
+  "closed_form_figure_audit": {
+    "matched_near_null_trials": 22000,
+    "matched_broad_trials": 2000,
+    "broad_fingerprints": "output/two_sample_mmd/exact_cauchy_sup_comparison/2026-10-22/runs/broad_scaling/chunks",
+    "near_null_stein_p_value_differences": 0
+  },
+  "all_family_cpu_audit": {
+    "status": "PASS",
+    "recomputed_family_tests": 96000,
+    "observed_points": 84,
+    "run_wall_seconds": 1457.1273463329999,
+    "pairing": {
+      "matched_near_null_trials": 22000,
+      "matched_broad_trials": 2000,
+      "broad_fingerprints": "output/two_sample_mmd/exact_cauchy_sup_comparison/2026-10-22/runs/broad_scaling/chunks",
+      "near_null_stein_p_value_differences": 0
+    },
+    "real_matern_archive": "publication/data/two_sample/current",
+    "real_matern_observed_sha256": "98c9a804b4b95a36c0101bd9dc9e1bd80af5fb56715ed64cb848a813c243be2f",
+    "maximum_direct_calibration_audit_error": 1.5090151350705128e-12,
+    "fixed_draw_setup_cpu_seconds": 15.007057,
+    "observed_count_differences": 0
+  },
+  "archive_notes": [
+    "The archived preliminary figure retained the Real Matérn rates from the earlier campaign.",
+    "The subsequent CPU campaign reran all four families on the same paired datasets and matched every plotted rejection count.",
+    "The paper process-CPU totals come from the full scope rows. The Real Matérn benchmark write-up adds the separate one-time draw setup of 15.007057 CPU seconds; both variants round to 2.85 core-hours.",
+    "Figure 2 labels the exact signed Cauchy kernel as Gamma. The actual experiment uses a two-sided Laplace spectral factor exp(-kappa*abs(t))/(2*kappa) and the rational inverse Fourier transform 1/(kappa^2+u^2). Equation (21) of the paper instead uses a one-sided Gamma density with inverse Fourier transform (1-iu/a)^(-p).",
+    "The first paragraph of the experiment description mentions three kernels and 200 repeats. Figure 2 and its generating records have four families and use 2,000 repetitions per near-null scale and 200 per broad-only scale, with 24,000 paired datasets in all."
+  ]
+}
