@@ -16,7 +16,8 @@
   "bundled_sha256": {
     "latent_points.npz": "4348d018a587ac3ea8a4545de00aa2cec143c20c3cfa0e9501f791058d12b355",
     "objective_values.npz": "15ecfb070a636797cba11259a2ed7fa109bd3c87a266565e25883596900a6e94",
-    "reference_plot_values.csv": "6675e75257da9c83f2a77c0f0119c2fbd61f84d9fc2a16ebc138aa1abc468098"
+    "reference_plot_values.csv": "6675e75257da9c83f2a77c0f0119c2fbd61f84d9fc2a16ebc138aa1abc468098",
+    "ordered_log_spectrum.npz": "adff54219619a0a4473536e3fbe037629a76c3bc6da789d46c98b3d367e3d150"
   },
   "reference_optimum": {
     "hd_spd3_true_spectral_ackley": 4.440892098500626e-16,
@@ -51,5 +52,6 @@
       38.680583232145324,
       1102.0979434068875
     ]
-  }
+  },
+  "revised_figure_pdf_sha256": "4cc68d2eaf8a4b292b1eaf2edaf5151c3c9c62dfa227b3e79d7827e093fb5f50"
 }

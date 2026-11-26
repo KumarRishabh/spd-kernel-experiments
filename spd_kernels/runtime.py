@@ -1,7 +1,7 @@
-"""The seven Gram evaluators timed for Figure 1.
+"""Reference Gram evaluators timed by the current paper runtime comparison.
 
-The archived Stein evaluator fixes the diagonal at one and omits the constant
-factor from off-diagonal entries. It is retained for timing parity only.
+These preserve the measured beta-prime off-diagonal normalization omission and
+product-sech pair constants. See examples/runtime/README.md before reuse.
 """
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ from typing import Callable
 import numpy as np
 from scipy.linalg import eigh
 
-MATERN_ONE_LABEL = "Matérn ν=1 (Borovitsky)"
-MATERN_THREE_HALVES_LABEL = "Matérn ν=3/2 (Borovitsky)"
+MATERN_ONE_LABEL = "Riemannian Matérn ν=1 (Borovitsky)"
+MATERN_THREE_HALVES_LABEL = "Riemannian Matérn ν=3/2 (Borovitsky)"
 SCALE_SHAPE_LABEL = "Scale-shape kernel"
 
 LOG_MAX = 700.0
@@ -32,6 +32,39 @@ def log_sinhc(x):
     if x < 20.0:
         return math.log(math.sinh(x) / x)
     return x - math.log(2.0 * x)
+
+
+def log_sinhc_half(diff):
+    """log(sinh(|diff|/2) / (|diff|/2)), with a series near zero."""
+    return log_sinhc(0.5 * float(diff))
+
+
+def log_harish_chandra_jacobian_factor(s, mode="exact"):
+    """
+    Return log prod_{i<j} (s_j - s_i) / (2 sinh((s_j - s_i)/2)).
+
+    This is the stable radial Jacobian factor that appears in heat-kernel
+    formulas on the SPD symmetric space after determinant terms cancel.
+    With mode="approx", use the small-gap approximation J(s) ~= 1.
+    """
+    if mode == "approx":
+        return 0.0
+    if mode != "exact":
+        raise ValueError("radial_mode must be 'exact' or 'approx'")
+
+    s = np.sort(np.asarray(s, dtype=float))
+    value = 0.0
+    for i in range(len(s)):
+        for j in range(i + 1, len(s)):
+            value -= log_sinhc_half(s[j] - s[i])
+    return value
+
+
+def log_sech(x):
+    x = abs(float(x))
+    if x < 20.0:
+        return -math.log(math.cosh(x))
+    return math.log(2.0) - x
 
 
 def make_spd_sample(rng: np.random.Generator, n_samples: int, dim: int) -> np.ndarray:
@@ -69,7 +102,7 @@ def relative_log_eigvals(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return np.sort(np.log(vals))
 
 
-def gram_stein_timing(xs: np.ndarray) -> np.ndarray:
+def gram_beta_prime(xs: np.ndarray) -> np.ndarray:
     n_samples, dim = xs.shape[0], xs.shape[1]
     alpha = float(dim)
     logdets = np.asarray([logdet_spd(x) for x in xs])
@@ -124,6 +157,42 @@ def gram_heat(xs: np.ndarray, diffusion: float = 1.0) -> np.ndarray:
     return gram
 
 
+def gram_sech_determinantal(xs: np.ndarray, scale: float = 1.0) -> np.ndarray:
+    n_samples = xs.shape[0]
+    gram = np.eye(n_samples)
+    for i in range(n_samples):
+        for j in range(i + 1, n_samples):
+            s = relative_log_eigvals(xs[i], xs[j])
+            log_value = log_harish_chandra_jacobian_factor(s)
+            log_value += sum(log_sech(float(v) / scale) for v in s)
+            value = stable_exp(log_value)
+            gram[i, j] = value
+            gram[j, i] = value
+    return gram
+
+
+def gram_sech_product(xs: np.ndarray, scale: float = 1.0) -> np.ndarray:
+    n_samples, dim = xs.shape[0], xs.shape[1]
+    gram = np.eye(n_samples)
+    for i in range(n_samples):
+        for j in range(i + 1, n_samples):
+            s = relative_log_eigvals(xs[i], xs[j])
+            log_value = dim * sum(log_sech(float(v) / scale) for v in s)
+            if not math.isclose(scale, 2.0, rel_tol=0.0, abs_tol=1e-14):
+                for p in range(len(s)):
+                    for q in range(p + 1, len(s)):
+                        diff = float(s[q] - s[p])
+                        log_value += (
+                            math.log(2.0 / scale)
+                            + log_sinhc(diff / scale)
+                            - log_sinhc(0.5 * diff)
+                        )
+            value = stable_exp(log_value)
+            gram[i, j] = value
+            gram[j, i] = value
+    return gram
+
+
 def gram_log_euclidean_gaussian(xs: np.ndarray, gamma: float = 0.1) -> np.ndarray:
     logs = np.asarray([logm_spd(x) for x in xs])
     flat = logs.reshape(len(logs), -1)
@@ -140,8 +209,14 @@ def gram_log_euclidean_identity(xs: np.ndarray) -> np.ndarray:
 
 
 def make_matern_kernel(nu: float, seed: int) -> Callable[[np.ndarray], np.ndarray]:
-    from geometric_kernels.kernels import MaternGeometricKernel
-    from geometric_kernels.spaces import SymmetricPositiveDefiniteMatrices
+    try:
+        from geometric_kernels.kernels import MaternGeometricKernel
+        from geometric_kernels.spaces import SymmetricPositiveDefiniteMatrices
+    except Exception as exc:  # pragma: no cover - depends on optional package.
+        raise RuntimeError(
+            "Borovitsky-style Matérn curves require the optional "
+            "`geometric-kernels` package."
+        ) from exc
 
     def gram_matern(xs: np.ndarray) -> np.ndarray:
         space = SymmetricPositiveDefiniteMatrices(n=xs.shape[1])
@@ -159,13 +234,24 @@ def make_matern_kernel(nu: float, seed: int) -> Callable[[np.ndarray], np.ndarra
     return gram_matern
 
 
-def build_kernels(seed: int) -> list[tuple[str, Callable[[np.ndarray], np.ndarray]]]:
-    return [
-        ("Beta prime kernel", gram_stein_timing),
+def build_kernels(
+    include_matern: bool, seed: int, include_sech: bool = True,
+) -> list[tuple[str, Callable[[np.ndarray], np.ndarray]]]:
+    kernels: list[tuple[str, Callable[[np.ndarray], np.ndarray]]] = [
+        ("Beta prime kernel", gram_beta_prime),
         (SCALE_SHAPE_LABEL, gram_scale_shape),
         ("Log-Euclidean Gaussian", gram_log_euclidean_gaussian),
         ("Log-Euclidean inner product", gram_log_euclidean_identity),
         ("Complex heat kernel", gram_heat),
-        (MATERN_ONE_LABEL, make_matern_kernel(1.0, seed + 1001)),
-        (MATERN_THREE_HALVES_LABEL, make_matern_kernel(1.5, seed + 1002)),
     ]
+    if include_sech:
+        kernels.extend([
+            ("Hyperbolic secant determinantal kernel", gram_sech_determinantal),
+            ("Hyperbolic secant product kernel", gram_sech_product),
+        ])
+    if include_matern:
+        kernels.extend([
+            ("Riemannian Matérn ν=1 (Borovitsky)", make_matern_kernel(1.0, seed + 1001)),
+            ("Riemannian Matérn ν=3/2 (Borovitsky)", make_matern_kernel(1.5, seed + 1002)),
+        ])
+    return kernels

@@ -1,4 +1,4 @@
-"""Reconstruct Table 1 from saved predictions or fit the four BCI kernels."""
+"""Reconstruct Table 1 from saved predictions or fit the five BCI kernels."""
 import argparse
 import csv
 import hashlib
@@ -77,8 +77,13 @@ def write_table(records, output, subjects, folds, *, smoke=False):
             return r"\underline{" + number + "}"
         return number
 
-    caption = (r"Held-out accuracy (\%) on generated EEG epochs." if smoke
-               else r"Per-subject test accuracy (\%) on BNCI2014-001.")
+    caption = (
+        r"Held-out accuracy (\%) on generated EEG epochs." if smoke else
+        r"Held-out test accuracy (\%) on BNCI2014-001. "
+        r"Smaller entries report the mean and standard deviation across five stratified folds "
+        r"of the training session. Bold and underlined values mark the highest and second-highest "
+        r"held-out test accuracies in each column."
+    )
     latex = [
         r"\begin{table}[t]", r"\centering", r"\caption{" + caption + "}",
         r"\label{tab:bci_classification}", r"\resizebox{\linewidth}{!}{%",
@@ -105,10 +110,13 @@ def write_table(records, output, subjects, folds, *, smoke=False):
 
 
 def reference_run(output):
+    records = read_json(REFERENCE)
+    grids = kernel_grids()
+    for record in records:
+        if record["settings"] not in grids[record["kernel"]] or record["c"] not in C_VALUES:
+            raise ValueError(f"Unexpected reference setting for {record['kernel']}")
     output.mkdir(parents=True, exist_ok=False)
-    if (output / "config.json").exists():
-        raise ValueError("Choose a separate output directory for the BCI reference table")
-    report = write_table(read_json(REFERENCE), output, SUBJECTS, FOLDS)
+    report = write_table(records, output, SUBJECTS, FOLDS)
     report.update(mode="reference", reference_sha256=sha256_file(REFERENCE))
     write_json(output / "verification.json", report)
     return report
@@ -125,7 +133,8 @@ def fresh_run(output, subjects, data_dir, *, smoke=False, resume=False):
         data_dir=None if smoke else str(data_dir),
         environment=environment(PACKAGES),
         source_sha256={str(path.relative_to(SOURCE_ROOT)): sha256_file(path) for path in
-                       (Path(__file__).resolve(), *(SOURCE_ROOT / "spd_kernels" / "current_bci").glob("*.py"))},
+                       (Path(__file__).resolve(), SOURCE_ROOT / "spd_kernels" / "spectrum.py",
+                        *(SOURCE_ROOT / "spd_kernels" / "current_bci").glob("*.py"))},
     )
     config_path = output / "config.json"
     if any(output.iterdir()):

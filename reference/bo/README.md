@@ -18,9 +18,9 @@ objective values, projection, and an optimization trace under `runs/`.
 The six conditions cross a known projection from SPD(10) to SPD(3) or SPD(5)
 with spectral Ackley, shifted Rosenbrock, and Styblinski–Tang.
 Each condition uses 20 paired trials per method with five shared initial
-evaluations and 40 additional evaluations. The result is 720 completed trial
-units. The smoke mode runs one paired trial and one additional evaluation for
-each of the 36 curves and reduces the likelihood fitting, acquisition, and
+evaluations and 40 additional evaluations. The seven methods give 840 paired
+trial entries. Smoke mode runs one trial and one additional evaluation for
+each of the 42 curves and reduces the likelihood fitting, acquisition, and
 random-feature budgets.
 
 GPs fit their parameters by standardized profiled Gaussian marginal likelihood
@@ -41,10 +41,17 @@ of the 16 November 2026 manuscript. The archived arrays come from the repository
 November 2026 BO campaigns assembled under `publication/data/hd_gabo/current`.
 They contain the six displayed arms, including 32,400 raw objective
 observations and the latent matrices at which they were evaluated. The
-reference command independently reevaluates all objectives and checks all
-1,476 plotted trajectory points and their summary statistics. Axis bounds are
-the original bounds from the eight-arm source table, which include two
-curves the manuscript omits.
+reference command independently reevaluates all objectives and checks the
+1,476 archived trajectory points and their summary statistics. The
+`ordered_log_spectrum.npz` archive adds 120 trial trajectories and 5,400
+objective values. The reference command checks their shared starting points
+and reevaluates their objectives. The revised panel bounds extend the
+November 16 bounds to include the ordered log-spectrum medians.
+
+The ordered log-spectrum GP uses the same likelihood fitting policy as the
+log-Euclidean GP on the ordered log-eigenvalues of the projected matrices.
+Acquisition gradients use the eigenvalue derivatives and average slopes
+within numerical collision blocks.
 
 The label **Gamma†** in Figure 3 came from the runs called `cauchy`. Those
 runs use the signed normalized confluent determinant based on derivatives

@@ -16,13 +16,14 @@ from .benchmarks import EmbeddedBenchmark, make_low_dimensional_benchmarks
 from .geometry import random_spd
 from .gp import condition, fit_parameters, fit_rf_parameters
 from .inputs import (
-    MAXIMUM_EIGENVALUE, MINIMUM_EIGENVALUE, REFIT_INTERVAL, TRIAL_TIMEOUT_SECONDS,
+    MAXIMUM_EIGENVALUE, MINIMUM_EIGENVALUE, REFIT_INTERVAL, SPECTRAL_METHOD, TRIAL_TIMEOUT_SECONDS,
     condition_name, make_initial, save_observations,
 )
 from .kernels import prepare_kernel
 from .optimizer import OptimizerSettings, optimize_acquisition
 from .rf_kernels import prepare_bank, prepare_geometry as prepare_rf_geometry
 from .right_inverse import SpdRightInverse, project_spd
+from .spectrum import OrderedSpectrumGeometry
 
 RF_METHOD = "borovitskiy_matern"
 
@@ -50,7 +51,10 @@ def _propose(spec, observations, targets, projection, parameters, step, rng, ban
     latent = project_spd(observations, projection)
     started = time.perf_counter()
     if bank is None:
-        geometry = prepare_kernel(latent, spec.method)
+        geometry = (
+            OrderedSpectrumGeometry(latent) if spec.method == SPECTRAL_METHOD
+            else prepare_kernel(latent, spec.method)
+        )
         fit = fit_parameters
     else:
         geometry = prepare_rf_geometry(latent, spec.method, bank)
@@ -99,6 +103,8 @@ def _propose(spec, observations, targets, projection, parameters, step, rng, ban
         acquisition_evaluations=proposal.total_function_evaluations,
         acquisition_gradient_calls=acquisition.gradient_calls,
     )
+    if spec.method == SPECTRAL_METHOD:
+        diagnostics["collision_generalized_gradient_calls"] = geometry.collision_gradient_calls
     return candidate, parameters, diagnostics
 
 

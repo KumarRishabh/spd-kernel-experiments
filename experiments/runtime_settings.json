@@ -1,0 +1,33 @@
+{
+  "dimensions": [
+    2,
+    4,
+    8,
+    12,
+    16,
+    20,
+    30,
+    40,
+    50,
+    75,
+    100
+  ],
+  "n_samples": 100,
+  "repeats": 30,
+  "matern_repeats": 30,
+  "matern_max_dim": 50,
+  "seed": 2026,
+  "include_matern": true,
+  "include_sech": true,
+  "yscale": "linear",
+  "protocol": {
+    "beta_prime_qualification": "historical evaluator retains its off-diagonal normalization omission",
+    "data": "real SPD; Haar orthogonal eigenvectors; eigenvalues uniform on [2,3]",
+    "implementation": "pairwise reference evaluators; no geometry cache",
+    "matern_features": "geometric-kernels 1.0.0: 3000 spectral/phase pairs",
+    "shared_samples": true,
+    "timed_work": "one full Gram evaluation including per-call setup; sample generation excluded",
+    "warmup": false
+  },
+  "description": "Current paper benchmark settings only; no archived timings are needed for a fresh run."
+}

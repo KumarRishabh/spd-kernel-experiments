@@ -9,17 +9,16 @@ from matplotlib.ticker import MaxNLocator
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 
 from spd_kernels.figure_style import PAPER_RC
-from spd_kernels.runtime import MATERN_ONE_LABEL, MATERN_THREE_HALVES_LABEL, SCALE_SHAPE_LABEL
 
 # Measurement key, display name, color, marker, line style.
 SERIES = (
     ("Beta prime kernel", "Stein", "#3168C6", "o", "-"),
-    (SCALE_SHAPE_LABEL, r"Stein scale-shape$^{\dagger}$", "#A34B9B", "^", "-"),
+    ("Scale-shape kernel", r"Stein scale-shape$^{\dagger}$", "#A34B9B", "^", "-"),
     ("Log-Euclidean Gaussian", "Log-Euclidean Gaussian", "#6B5AA6", "D", "-."),
     ("Log-Euclidean inner product", "Log-Euclidean inner product", "#BE9215", "v", "--"),
     ("Complex heat kernel", r"Complex heat$^{\dagger}$", "#E47958", "s", "-"),
-    (MATERN_ONE_LABEL, r"Real Matérn $\nu=1$", "#CF4B52", None, "--"),
-    (MATERN_THREE_HALVES_LABEL, r"Real Matérn $\nu=3/2$", "#2B8468", None, ":"),
+    ("Matérn ν=1 (Borovitsky)", r"Real Matérn $\nu=1$", "#CF4B52", None, "--"),
+    ("Matérn ν=3/2 (Borovitsky)", r"Real Matérn $\nu=3/2$", "#2B8468", None, ":"),
 )
 ZOOM_COLOR = "#E47958"
 REFERENCES = {

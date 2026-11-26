@@ -1,8 +1,9 @@
 # Provenance and validation
 
-The target is the 16 November 2026 manuscript, `JMLR_version_of_Complex_Cov_paper (7).pdf`.
-The PDF is the specification for which results appear in the release. Historical
-repository paths below identify the inputs audited during release assembly.
+The base release follows the 16 November 2026 manuscript. This revision adds
+the 30-repeat runtime protocol, ordered log-spectrum comparisons, and the
+fixed-grid Stein BCI rerun. Historical paths identify the audited inputs in
+the research checkout.
 
 ## Figure 1 · Runtime
 
@@ -15,9 +16,12 @@ uses one with 3,000 spectral/phase pairs. Timing includes setup for a single
 Gram evaluation and excludes sample generation. The figure plots medians.
 The §6.1 prose calls the time an average, while the caption specifies the median.
 
-The timed Stein routine fixes its diagonal at one and drops the common
-normalization factor from the off-diagonal entries. The fresh timing code
-preserves this archived evaluator. BCI and BO have their own Stein routines.
+The fresh benchmark includes 30 repeats for each evaluator and plotted size.
+Each repeat measures its eligible kernels in random order on the same fresh
+sample. The plot reports medians and interquartile ranges. The historical
+Stein timing routine fixes its diagonal at one and omits the common
+off-diagonal normalization factor. The product-sech evaluator retains its
+historical pair constants. BCI and BO have their own Stein routines.
 
 ## Figure 2 · Two-sample test
 
@@ -50,7 +54,8 @@ Riemannian Matérn. Each paired trial starts with the same projection and
 initial points across methods. The figure shows median simple regret on a
 log scale.
 
-The reference plot's Gamma line comes from the archived `cauchy` arm with a
+The updated comparison adds 120 ordered log-spectrum Gaussian trials on the
+same initial designs. The reference plot's Gamma line comes from the archived `cauchy` arm with a
 signed determinant built from derivatives of `1/(1 + u²)`. The code keeps
 that implementation behind the same legend. The vector objectives in the
 campaign use Voigt coordinates of the affine-invariant log map at `2I`.
@@ -60,15 +65,16 @@ the bounds used to generate that asset.
 
 ## Table 1 · BCI
 
-Page 19 uses four of the five rows in the earlier publication archive.
-The release reconstructs the selected four rows from 10,368 held-out
-predictions and 180 CV fold scores. The mean accuracies, in table order,
-round to 62.89%, 64.27%, 66.47%, and 67.82%. The means and standard
+The revised release reconstructs five rows from 12,960 held-out predictions
+and 225 CV fold scores. The Stein rerun selected among fixed exponents
+0.5, 1, 2, 4, and 8 in the exponential of the negative Stein divergence.
+The mean accuracies, in table order, round to 62.89%, 64.27%, 65.74%, 67.82%,
+and 42.13%. The means and standard
 deviations below the subject accuracies summarize five training-session CV
 scores. The percentages on the first line of each row come from the separate
 official test session. See [the BCI source record](reference/bci/README.md).
 
-## Release checks
+## November 16 baseline checks
 
 The full MMD and BO reruns on 16 November 2026 used the extracted standalone
 archive, the original seeds, and four workers per experiment.
@@ -85,8 +91,8 @@ fresh Figure 3 renderer computes axis limits from the six displayed methods.
 Rendering the fresh results with the manuscript's original limits reproduced
 its source PDF byte for byte.
 
-Reference mode reproduces all three drawings embedded in the manuscript. For
-Figure 1 it plots the archived timings, while the fresh benchmark records
-wall-clock times for the machine and workload at execution. The fresh and
-reference BCI CSV and LaTeX files were byte-identical. The smoke workflows passed
-from a standalone copy with the reference inputs removed.
+The November 16 reference mode reproduced all three original drawings, and
+the fresh and reference BCI CSV and LaTeX files were byte-identical. All four
+smoke workflows passed from a standalone copy with its reference inputs
+removed. The updated release retains the Figure 1 and Figure 2 reference
+inputs and adds the revised BO and BCI records described above.

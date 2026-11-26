@@ -1,4 +1,4 @@
-"""Rebuild or rerun the six-method Bayesian optimization study in Figure 3."""
+"""Rebuild or rerun the seven-method Bayesian optimization study in Figure 3."""
 
 import argparse
 from pathlib import Path

@@ -1,9 +1,9 @@
 # Invariant kernels on the space of complex covariance matrices
 
-Standalone Python source for the numerical experiments in Section 6 of the
-16 November 2026 manuscript by Kumar, Steinert, Mostajeran, and Said.
-The release reconstructs Figures 1–3 and Table 1 and also runs the experiments
-from fresh simulated samples or raw EEG.
+Standalone Python source for the Section 6 experiments by Kumar, Steinert,
+Mostajeran, and Said. The release includes the randomized runtime benchmark,
+the matched-grid MMD experiment, the seven-method Bayesian optimization
+comparison, and the five-kernel BCI table.
 
 Keep the bundled `reference/` directory with the source code. It contains the
 archived inputs for `--reference`. Git excludes generated outputs in `outputs/`
@@ -22,7 +22,7 @@ python -m pip install -r requirements.txt
 ```
 
 ```sh
-# Rebuild the manuscript figures and table from the included results.
+# Rebuild the figures and table from the included results.
 python reproduce.py --reference --output outputs/reference
 
 # Exercise all four numerical workflows with reduced budgets and synthetic EEG.
@@ -53,31 +53,29 @@ Each module also has its own help, for example
 
 | Paper result | Name and entry point | Full protocol | Output |
 | --- | --- | --- | --- |
-| §6.1, Figure 1 | `runtime` · [experiments/runtime.py](experiments/runtime.py) | Seven evaluators, 100 × 100 Gram matrices, matrix sizes 2–100, Matérn through size 50 | `figures/figure1.pdf`, `timings.json` |
+| §6.1, Figure 1 | `runtime` · [experiments/runtime.py](experiments/runtime.py) | Nine evaluators, 100 × 100 Gram matrices, 30 randomized repeats per size, Matérn through size 50 | `figures/kernel_runtime_comparison.pdf`, `kernel_runtime_comparison.json` |
 | §6.2, Figure 2 | `mmd` · [experiments/mmd.py](experiments/mmd.py) | 30 SPD(3) matrices per group, 499 permutations, 24,000 paired datasets, four kernel families | `figures/figure2.pdf`, `observed_power_rates.csv`, `runtime_summary.csv` |
-| §6.3, Figure 3 | `bo` · [experiments/bo.py](experiments/bo.py) | Six methods, three objectives in each of SPD(3) and SPD(5), 20 paired trials, five initial points plus 40 evaluations | `figures/figure3.pdf`, `figures/plot_values.csv` |
-| §6.4, Table 1 | `bci` · [experiments/bci.py](experiments/bci.py) | Four kernels, nine subjects, 22 channels, four classes, five stratified CV folds and a separate held-out session | `table1.csv`, `table1.tex` |
+| §6.3, Figure 3 | `bo` · [experiments/bo.py](experiments/bo.py) | Seven methods including the ordered log-spectrum Gaussian, three objectives in each of SPD(3) and SPD(5), 20 paired trials, five initial points plus 40 evaluations | `figures/figure3.pdf`, `figures/plot_values.csv` |
+| §6.4, Table 1 | `bci` · [experiments/bci.py](experiments/bci.py) | Five kernels including the ordered log-spectrum Gaussian, nine subjects, 22 channels, four classes, five stratified CV folds and a separate held-out session | `table1.csv`, `table1.tex` |
 
 When running all four experiments, outputs are under subdirectories named for
 each experiment. When running one experiment, outputs go directly into its
 chosen directory. The LaTeX table uses `graphicx` and `booktabs`.
 
-## Full rerun validation
+## Reference outputs
 
-All four experiments were rerun at the full manuscript budgets.
-
-- **Figure 1 (runtime).** The fresh benchmark completed all 183 Gram matrix
-  timings across 73 curve points. Both Matérn variants were slower than the
-  deterministic evaluators at every shared dimension. Reference mode
-  reproduces the manuscript drawing from the archived timings.
-- **Figure 2 (MMD).** All 96,000 tests and all 84 plotted rejection counts
-  matched the archive. The regenerated PDF was byte-identical.
-- **Figure 3 (BO).** All 720 trials reproduced the archived objective values
-  and projected query matrices. All 1,476 median regret values matched. With
-  the manuscript's axis limits, the regenerated PDF was byte-identical.
-- **Table 1 (BCI).** All 36 fits on raw EEG reproduced 10,368 held-out
-  predictions and 180 selected CV fold scores. The fresh CSV and LaTeX
-  table were byte-identical to the reference outputs.
+- **Figure 1 (runtime).** Reference mode writes `figures/figure1.pdf` from the
+  November 16 timings. The 30-repeat workflow measures new samples, saves the
+  kernel order and individual runtimes, and plots the median and interquartile
+  range.
+- **Figure 2 (MMD).** The full rerun matched all 96,000 tests and all 84
+  plotted rejection counts. Reference mode checks the archived rejection rates.
+- **Figure 3 (BO).** Reference mode checks 37,800 objective values and the
+  shared initial designs for 840 trial-method pairs. It draws the seven
+  median simple-regret curves in each condition.
+- **Table 1 (BCI).** Reference mode rebuilds the table from 12,960 held-out
+  predictions and 225 selected CV fold scores. The fixed Stein grid uses
+  admissible exponents and produces a mean held-out accuracy of 65.74%.
 
 ## Read the code
 

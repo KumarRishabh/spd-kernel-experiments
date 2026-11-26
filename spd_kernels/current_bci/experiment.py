@@ -17,24 +17,25 @@ LABELS = {
     "log_inner": "Log-Euclidean Identity",
     "beta_prime": "Stein",
     "scale_shape": "Scale-shape Stein",
+    "ordered_log_spectrum": "Ordered log-Euclidean spectral",
 }
 SCALE_MODES = ("fixed", "median")
 
 
 def kernel_grids():
-    """Enumerate the historical grids in CV tie-breaking order."""
+    """Enumerate the manuscript grids in CV tie-breaking order."""
+    gaussian_grid = [
+        {"length_scale": 1 / np.sqrt(gamma), "scale_mode": mode}
+        for gamma in (0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30, 100)
+        for mode in SCALE_MODES
+    ]
     return {
-        "log_euclidean": [
-            {"length_scale": 1 / np.sqrt(gamma), "scale_mode": mode}
-            for gamma in (0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30, 100)
-            for mode in SCALE_MODES
-        ],
+        "log_euclidean": gaussian_grid,
         "log_inner": [{}],
         "beta_prime": [
-            {"beta": beta, "scale_mode": mode}
-            for beta in (0.1, 0.25, 0.5, 1, 2, 4, 8)
-            for mode in SCALE_MODES
+            {"beta": beta, "scale_mode": "fixed"} for beta in (0.5, 1, 2, 4, 8)
         ],
+        "ordered_log_spectrum": gaussian_grid,
         "scale_shape": [
             {"beta": 1, "beta_mode": beta_mode, "length_scale": length, "scale_mode": mode}
             for beta_mode in ("fixed", "dimension_offset")

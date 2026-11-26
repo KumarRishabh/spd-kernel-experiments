@@ -11,7 +11,9 @@ from .right_inverse import random_grassmann
 
 DIMENSIONS = (3, 5)
 OBJECTIVES = ("spectral_ackley", "rosenbrock_shifted", "styblinski_tang")
-METHODS = ("beta_prime", "heat_matern", "cauchy", "random", "log_euclidean", "borovitskiy_matern")
+SPECTRAL_METHOD = "ordered_log_spectrum"
+METHODS = ("beta_prime", "heat_matern", "cauchy", "random", "log_euclidean", "borovitskiy_matern",
+           SPECTRAL_METHOD)
 AMBIENT_DIMENSION = 10
 MINIMUM_EIGENVALUE = .001
 MAXIMUM_EIGENVALUE = 5.

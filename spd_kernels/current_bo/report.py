@@ -1,4 +1,4 @@
-"""Validate trial data and draw the six median regret curves in Figure 3."""
+"""Validate paired trials and draw the median regret curves for Figure 3."""
 
 from collections import defaultdict
 import csv
@@ -15,7 +15,7 @@ from ..run_io import read_json, sha256_file, write_json
 from .benchmarks import EmbeddedBenchmark, make_low_dimensional_benchmarks
 from .inputs import (
     AMBIENT_DIMENSION, DIMENSIONS, INITIAL_POINTS, METHODS, OBJECTIVES,
-    PAPER_EVALUATIONS, PAPER_TRIALS, condition_name,
+    PAPER_EVALUATIONS, PAPER_TRIALS, SPECTRAL_METHOD, condition_name,
 )
 
 OBJECTIVE_NAMES = {
@@ -30,7 +30,9 @@ STYLES = {
     "random": ("Random search", "random", ":", None, 0),
     "log_euclidean": ("Log-Euclidean", "log_euclidean", "-.", "s", 2),
     "borovitskiy_matern": ("Riemannian Matérn", "matern", "--", "D", 6),
+    SPECTRAL_METHOD: ("Ordered log-spectrum", SPECTRAL_METHOD, "-", "^", 5),
 }
+CURVE_COLORS = {**COLORS, SPECTRAL_METHOD: "#008A63"}
 STATISTICS = ("median", "q25", "q75", "median_ci95_lower", "median_ci95_upper")
 BOOTSTRAP_SEED = 731
 BOOTSTRAP_REPLICATES = 10_000
@@ -79,7 +81,8 @@ def load_reference(reference: Path):
 
     regrets, counts = {}, 0
     with (np.load(reference / "objective_values.npz", allow_pickle=False) as targets,
-          np.load(reference / "latent_points.npz", allow_pickle=False) as latent):
+          np.load(reference / "latent_points.npz", allow_pickle=False) as latent,
+          np.load(reference / "ordered_log_spectrum.npz", allow_pickle=False) as spectrum):
         for dimension in DIMENSIONS:
             benchmarks = make_low_dimensional_benchmarks(dimension)
             for objective in OBJECTIVES:
@@ -90,7 +93,10 @@ def load_reference(reference: Path):
                 first = condition + "__" + METHODS[0]
                 for method in METHODS:
                     key = condition + "__" + method
-                    values, points = targets[key], latent[key]
+                    if method == SPECTRAL_METHOD:
+                        values, points = spectrum[key + "__values"], spectrum[key + "__points"]
+                    else:
+                        values, points = targets[key], latent[key]
                     expected_shape = (PAPER_TRIALS, INITIAL_POINTS + PAPER_EVALUATIONS)
                     if values.shape != expected_shape or points.shape != (*expected_shape, dimension, dimension):
                         raise ValueError(f"Unexpected BO archive shape for {key}")
@@ -108,6 +114,8 @@ def load_reference(reference: Path):
             for row in csv.DictReader(stream)
         }
     for row in rows:
+        if row["method"] == SPECTRAL_METHOD:
+            continue
         key = (row["condition"], row["method"], row["budget"])
         np.testing.assert_allclose([row[field] for field in STATISTICS],
                                    expected.pop(key), rtol=1e-12, atol=1e-12, err_msg=str(key))
@@ -169,11 +177,13 @@ def plot_figure3(path, rows, evaluations, reference_bounds=None):
                 x, y = zip(*sorted(curves[condition, method]))
                 if x != tuple(range(evaluations + 1)) or min(y) <= 0:
                     raise ValueError(f"Incomplete or nonpositive BO curve for {condition}, {method}")
-                ax.plot(x, y, color=COLORS[color], linestyle=linestyle, label=label,
+                ax.plot(x, y, color=CURVE_COLORS[color], linestyle=linestyle, label=label,
                         marker=marker, markevery=(start, 8), markersize=3.5,
                         markerfacecolor="white", markeredgewidth=.7)
 
-            values = limits[condition] if reference_bounds is None else reference_bounds[condition]
+            values = limits[condition]
+            if reference_bounds is not None:
+                values = [*reference_bounds[condition], *(y for _, y in curves[condition, SPECTRAL_METHOD])]
             logs = np.log10([min(values), max(values)])
             padding = .05 * (logs[1] - logs[0]) or .02
             lower, upper = np.power(10, logs + [-padding, padding])
@@ -189,13 +199,14 @@ def plot_figure3(path, rows, evaluations, reference_bounds=None):
                             if lower < m * 10.0**p < upper]
                 ax.set_yticks(fallback or np.geomspace(lower, upper, 3)[1:-1])
             if row == 0:
-                ax.set_title(OBJECTIVE_NAMES[objective], pad=10)
+                ax.set_title(OBJECTIVE_NAMES[objective], pad=10, fontweight="normal")
             else:
                 ax.set_xlabel("BO evaluations", labelpad=7)
             if column == 0:
                 ax.set_ylabel(f"SPD({dimension})", labelpad=9)
     fig.legend(*axes[0, 0].get_legend_handles_labels(),
-               loc="upper center", bbox_to_anchor=(.54, .98), ncol=6, fontsize=10)
+               loc="upper center", bbox_to_anchor=(.5, .98), ncol=len(STYLES), fontsize=10,
+               columnspacing=.75, handlelength=2, handletextpad=.6)
     fig.supylabel("Simple regret", x=.015)
     fig.align_ylabels(axes[:, 0])
     fig.savefig(path, metadata={"CreationDate": None, "ModDate": None})
@@ -215,5 +226,5 @@ def write_report(output, rows, evaluations, verification, reference_record=None)
     pdf_hash = sha256_file(figure)
     verification.update(figure_pdf_sha256=pdf_hash, curve_rows=len(rows))
     if reference_record is not None:
-        verification["figure_byte_match"] = pdf_hash == reference_record["figure_pdf_sha256"]
+        verification["figure_byte_match"] = pdf_hash == reference_record["revised_figure_pdf_sha256"]
     write_json(figures / "verification.json", verification)

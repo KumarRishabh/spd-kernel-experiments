@@ -87,7 +87,9 @@ def run_campaign(output: Path, *, smoke=False, workers=8, resume=False):
         if smoke else OPTIMIZER
     )
     package = Path(__file__).resolve().parent
-    source_files = sorted(package.glob("*.py")) + [package.parent / "run_io.py"]
+    source_files = sorted(package.glob("*.py")) + [
+        package.parent / "run_io.py", package.parent / "spectrum.py",
+    ]
     config = dict(
         smoke=smoke,
         dimensions=list(DIMENSIONS),
@@ -102,7 +104,7 @@ def run_campaign(output: Path, *, smoke=False, workers=8, resume=False):
         feature_seed=FEATURE_SEED,
         refit_interval=REFIT_INTERVAL,
         optimizer=asdict(optimizer),
-        source_sha256={path.name: sha256_file(path) for path in source_files},
+        source_sha256={str(path.relative_to(package.parent)): sha256_file(path) for path in source_files},
         environment=environment(("numpy", "scipy", "threadpoolctl", "geometric-kernels")),
     )
     tasks = [

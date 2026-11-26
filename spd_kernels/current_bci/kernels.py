@@ -1,5 +1,7 @@
-"""The four Table 1 kernels and their training-dependent bandwidths."""
+"""The Table 1 kernels and their training-dependent bandwidths."""
 import numpy as np
+
+from ..spectrum import log_spectrum, squared_distances_from_features
 
 
 def matrix_log(x):
@@ -81,6 +83,9 @@ def fit_kernel_settings(train, family, settings):
 
 def normalized_gram(train, test, family, settings):
     """Reuse the fitted bandwidth for the training, cross and self-Grams."""
+    if family == "ordered_log_spectrum":
+        return spectrum_grams(train, test, settings)
+
     params = fit_kernel_settings(train, family, settings)
     gram = kernel_matrix(train, train, family, **params)
     cross = kernel_matrix(test, train, family, **params)
@@ -94,3 +99,20 @@ def normalized_gram(train, test, family, settings):
     if not np.all(np.isfinite(gram)) or not np.all(np.isfinite(cross)):
         raise FloatingPointError("Nonfinite kernel values")
     return gram, cross
+
+
+def spectrum_grams(train, test, settings):
+    """Fit the spectral bandwidth on training distances and reuse it for the cross-Gram."""
+    features = log_spectrum(train)
+    squared = squared_distances_from_features(features, features)
+    length = float(settings["length_scale"])
+    mode = settings.get("scale_mode", "fixed")
+    if mode == "median":
+        upper = squared[np.triu_indices(len(squared), 1)]
+        positive = upper[np.isfinite(upper) & (upper > 1e-12)]
+        median_squared = float(np.median(positive)) if len(positive) else 1.0
+        length *= np.sqrt(median_squared)
+    elif mode != "fixed":
+        raise ValueError(f"Unknown bandwidth scale mode: {mode}")
+    cross_squared = squared_distances_from_features(log_spectrum(test), features)
+    return np.exp(-squared / length**2), np.exp(-cross_squared / length**2)
